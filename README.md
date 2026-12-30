@@ -14,7 +14,7 @@ It ships with two ready-to-use collectors, and a structure that makes adding a t
 ## Quick start
 
 ```bash
-git clone https://github.com/<your-user>/web-data-collector.git
+git clone https://github.com/RodrigoNunes20/web-data-collector.git
 cd web-data-collector
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
