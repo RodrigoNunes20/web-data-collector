@@ -63,13 +63,17 @@ Data sheet: one row per book, with header styling, filters and a frozen header r
 - **Loop safe**: pagination stops on repeated URLs and at `--max-pages`.
 - **Failing early**: an unsupported output extension is rejected before any request is made.
 
+## Safe spreadsheet exports
+
+Imported text is written to XLSX as literal text, even when it begins with an equals sign. Report-owned summary formulas still work. CSV escapes formula-like text for spreadsheet use; JSON preserves the original text.
+
 ## Tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-27 tests, all running **offline** against saved HTML fixtures and fake HTTP sessions, so they are fast and never depend on the internet. They cover parsing, URL resolution, pagination, loops, retries and error handling, the GitHub paging logic, the exporters and the CLI.
+28 tests, all running **offline** against saved HTML fixtures and fake HTTP sessions, so they are fast and never depend on the internet. They cover parsing, URL resolution, pagination, loops, retries and error handling, the GitHub paging logic, the exporters and the CLI.
 
 ## Project structure
 

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Optional, Sequence
 
 from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
@@ -20,11 +21,18 @@ BASE_FONT = Font(name=FONT, size=10)
 SummaryLine = tuple[str, str, str]
 
 
+def _safe_csv(value):
+    if isinstance(value, str) and (value.startswith(("\t", "\r", "\n")) or value.lstrip().startswith(("=", "+", "-", "@"))):
+        return "'" + value
+    return value
+
+
 def export_csv(rows: Sequence[dict[str, Any]], path: Path, columns: Sequence[str]) -> None:
     with open(path, "w", newline="", encoding="utf-8-sig") as handle:  # utf-8-sig: Excel opens accents correctly
         writer = csv.DictWriter(handle, fieldnames=list(columns), extrasaction="ignore")
         writer.writeheader()
-        writer.writerows(rows)
+        for row in rows:
+            writer.writerow({key: _safe_csv(row.get(key)) for key in columns})
 
 
 def export_json(rows: Sequence[dict[str, Any]], path: Path, columns: Sequence[str]) -> None:
@@ -53,7 +61,12 @@ def export_xlsx(
         cell.font, cell.fill = HEADER_FONT, HEADER_FILL
         cell.alignment = Alignment(horizontal="center")
     for row in rows:
-        data_ws.append([row.get(key) for key in columns])
+        values = [row.get(key) for key in columns]
+        values = [ILLEGAL_CHARACTERS_RE.sub("", v) if isinstance(v, str) else v for v in values]
+        data_ws.append(values)
+        for cell, value in zip(data_ws[data_ws.max_row], values):
+            if isinstance(value, str):
+                cell.data_type = "s"
     last_row = len(rows) + 1
     for data_row in data_ws.iter_rows(min_row=2, max_row=last_row):
         for cell in data_row:
